@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {BpsFeeCommitteeVerifier} from "../../src/bps/BpsFeeCommitteeVerifier.sol";
-import {DeployVerifier} from "./DeployVerifier.s.sol";
+import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
+import {DeployVerifier} from "../../../../script/deploy/DeployVerifier.s.sol";
 import {CommitteeVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol";
 
 /// @title DeployBpsVerifier
