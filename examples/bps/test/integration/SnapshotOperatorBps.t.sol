@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {DriftCheck} from "../../script/governance/DriftCheck.s.sol";
-import {SnapshotOperator} from "../../script/governance/SnapshotOperator.s.sol";
-import {BpsFeeCommitteeVerifier} from "../../src/bps/BpsFeeCommitteeVerifier.sol";
-import {BpsConfigLib} from "../../src/lib/BpsConfigLib.sol";
-import {ConfigLib} from "../../src/lib/ConfigLib.sol";
-import {Types} from "../../src/lib/Types.sol";
-import {WstETHUSDL2PriceAdapter} from "../../src/price-adapters/WstETHUSDL2PriceAdapter.sol";
-import {WstETHUSDPriceAdapter} from "../../src/price-adapters/WstETHUSDPriceAdapter.sol";
+import {DriftCheck} from "../../../../script/governance/DriftCheck.s.sol";
+import {SnapshotOperator} from "../../../../script/governance/SnapshotOperator.s.sol";
+import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
+import {BpsConfigLib} from "../../src/libraries/BpsConfigLib.sol";
+import {ConfigLib} from "../../../../src/lib/ConfigLib.sol";
+import {Types} from "../../../../src/lib/Types.sol";
+import {WstETHUSDL2PriceAdapter} from "../../src/components/WstETHUSDL2PriceAdapter.sol";
+import {WstETHUSDPriceAdapter} from "../../src/components/WstETHUSDPriceAdapter.sol";
 import {MockAggregatorV3} from "../mocks/MockAggregatorV3.sol";
 import {MockPriceAdapter} from "../mocks/MockPriceAdapter.sol";
 import {MockWstETH} from "../mocks/MockWstETH.sol";
-import {CommitteeVerifierSetup} from "./CommitteeVerifierSetup.t.sol";
+import {CommitteeVerifierSetup} from "../../../../test/integration/CommitteeVerifierSetup.t.sol";
 import {CommitteeVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol";
 
 /// @title SnapshotOperatorBpsTest

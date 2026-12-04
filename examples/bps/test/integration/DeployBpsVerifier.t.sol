@@ -2,9 +2,9 @@
 pragma solidity 0.8.26;
 
 import {DeployBpsVerifier} from "../../script/deploy/DeployBpsVerifier.s.sol";
-import {DeployVerifier} from "../../script/deploy/DeployVerifier.s.sol";
-import {BpsFeeCommitteeVerifier} from "../../src/bps/BpsFeeCommitteeVerifier.sol";
-import {BpsFeeConfig} from "../../src/bps/BpsFeeConfig.sol";
+import {DeployVerifier} from "../../../../script/deploy/DeployVerifier.s.sol";
+import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
+import {BpsFeeConfig} from "../../src/libraries/BpsFeeConfig.sol";
 import {MockRMN} from "../mocks/MockRMN.sol";
 import {CommitteeVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol";
 import {Test} from "forge-std/Test.sol";

@@ -2,12 +2,12 @@
 pragma solidity 0.8.26;
 
 import {ApplyBpsFeeConfig} from "../../script/configure/ApplyBpsFeeConfig.s.sol";
-import {DriftCheck} from "../../script/governance/DriftCheck.s.sol";
-import {BpsFeeCommitteeVerifier} from "../../src/bps/BpsFeeCommitteeVerifier.sol";
-import {BpsFeeConfig} from "../../src/bps/BpsFeeConfig.sol";
-import {BaseScript} from "../../src/lib/BaseScript.sol";
-import {BpsConfigLib} from "../../src/lib/BpsConfigLib.sol";
-import {Types} from "../../src/lib/Types.sol";
+import {DriftCheck} from "../../../../script/governance/DriftCheck.s.sol";
+import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
+import {BpsFeeConfig} from "../../src/libraries/BpsFeeConfig.sol";
+import {BaseScript} from "../../../../src/lib/BaseScript.sol";
+import {BpsConfigLib} from "../../src/libraries/BpsConfigLib.sol";
+import {Types} from "../../../../src/lib/Types.sol";
 import {MockPriceAdapter} from "../mocks/MockPriceAdapter.sol";
 import {CommitteeVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol";
 import {BaseVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/components/BaseVerifier.sol";

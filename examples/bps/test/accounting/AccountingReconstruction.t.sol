@@ -4,10 +4,10 @@ pragma solidity ^0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 
-import {BpsFeeCommitteeVerifier} from "../../src/bps/BpsFeeCommitteeVerifier.sol";
-import {BpsFeeConfig} from "../../src/bps/BpsFeeConfig.sol";
-import {IPriceAdapter} from "../../src/price-adapters/IPriceAdapter.sol";
-import {WstETHUSDPriceAdapter} from "../../src/price-adapters/WstETHUSDPriceAdapter.sol";
+import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
+import {BpsFeeConfig} from "../../src/libraries/BpsFeeConfig.sol";
+import {IPriceAdapter} from "../../src/interfaces/IPriceAdapter.sol";
+import {WstETHUSDPriceAdapter} from "../../src/components/WstETHUSDPriceAdapter.sol";
 
 import {CommitteeVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol";
 import {BaseVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/components/BaseVerifier.sol";
