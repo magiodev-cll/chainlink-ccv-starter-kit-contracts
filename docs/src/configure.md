@@ -156,8 +156,9 @@ make apply-signature-configs CHAIN=base_sepolia TAG=$TAG RPC_URL=$BASE_SEPOLIA_R
 ```
 
 A `BpsFeeCommitteeVerifier` takes one more step on the source chain, after
-`apply-remote-config`: `make apply-bps-config` registers its price adapters and applies
-each lane's `bpsFeeConfig`. See [BPS fee configuration](deploy.md#bps-fee-configuration).
+`apply-remote-config`: `make -f examples/bps/Makefile apply-bps-config` registers its
+price adapters and applies each lane's `bpsFeeConfig`. See
+[`examples/bps/`](../examples/bps/README.md).
 
 - **`ApplyRemoteChainConfigUpdates`** — per destination: the local router to send through,
   the fee in US dollar cents, and the gas and payload size reserved for verifying on
