@@ -30,7 +30,7 @@ import {console2} from "forge-std/console2.sol";
 ///
 /// @dev The implementation is the one overridable step: a subclass sharing
 ///      CommitteeVerifier's constructor overrides `_createVerifier` + `_contractName` and
-///      inherits every check, the role handover and the record (see DeployBpsVerifier).
+///      inherits every check, the role handover and the record (a subclass can swap the implementation).
 ///
 /// Usage:
 ///   OUTPUT_MODE=EOA forge script script/deploy/DeployVerifier.s.sol \
