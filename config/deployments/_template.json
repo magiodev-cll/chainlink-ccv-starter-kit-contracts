@@ -14,6 +14,5 @@
     "args": {},
     "encodedArgs": "0x"
   },
-  "verifiers": [],
-  "priceAdapters": []
+  "verifiers": []
 }
