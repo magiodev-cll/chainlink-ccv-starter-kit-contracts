@@ -178,10 +178,10 @@ contract RemovePriceAdapterTest is Test {
     d.verifiers[0].addr = address(stock);
     d.verifiers[1].versionTag = TAG;
     d.verifiers[1].addr = address(bps);
-    d.verifiers[1].contractName = BpsConfigLib.BPS_VERIFIER_CONTRACT;
+    d.verifiers[1].contractName = BpsConfigLib.BPS_COMMITTEE_VERIFIER_CONTRACT;
     d.verifiers[2].versionTag = TAG_2;
     d.verifiers[2].addr = address(bps2);
-    d.verifiers[2].contractName = BpsConfigLib.BPS_VERIFIER_CONTRACT;
+    d.verifiers[2].contractName = BpsConfigLib.BPS_COMMITTEE_VERIFIER_CONTRACT;
     d.priceAdapters = new Types.PriceAdapterDeployment[](2);
     d.priceAdapters[0] = _record(TOKEN, address(adapter));
     d.priceAdapters[1] = _record(OTHER_TOKEN, address(otherAdapter));

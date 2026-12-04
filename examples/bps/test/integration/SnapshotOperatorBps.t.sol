@@ -264,7 +264,7 @@ contract SnapshotOperatorBpsTest is CommitteeVerifierSetup {
     deployment.verifiers[0].addr = address(verifier);
     deployment.verifiers[1].versionTag = BPS_TAG;
     deployment.verifiers[1].addr = address(bps);
-    deployment.verifiers[1].contractName = BpsConfigLib.BPS_VERIFIER_CONTRACT;
+    deployment.verifiers[1].contractName = BpsConfigLib.BPS_COMMITTEE_VERIFIER_CONTRACT;
   }
 
   function _l1Config(

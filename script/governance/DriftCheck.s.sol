@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {BpsFeeCommitteeVerifier} from "../../examples/bps/src/components/BpsFeeCommitteeVerifier.sol";
+import {IBpsFeeVerifier} from "../../examples/bps/src/interfaces/IBpsFeeVerifier.sol";
 import {BpsConfigLib} from "../../examples/bps/src/libraries/BpsConfigLib.sol";
 import {BpsFeeConfig} from "../../examples/bps/src/libraries/BpsFeeConfig.sol";
 import {PriceAdapterLib} from "../../examples/bps/src/libraries/PriceAdapterLib.sol";
@@ -67,7 +67,7 @@ import {console2} from "forge-std/console2.sol";
 ///      with no on-chain getter, and `sync-ccip-config.sh` rewrites the config side from
 ///      the CCIP API, so the record is the only place the two can be compared.
 ///
-/// @dev A recorded BpsFeeCommitteeVerifier gets one more pass, `checkBpsFees`, over the
+/// @dev A recorded BPS verifier gets one more pass, `checkBpsFees`, over the
 ///      settings only it has. It is separate from `checkAll` and reads nothing for a
 ///      stock verifier, so the standard path is unchanged.
 ///
@@ -95,7 +95,7 @@ contract DriftCheck is Script {
     console2.log("  lanes considered:", lanes.length);
 
     uint256 drift = checkAll(deployment, chainConfig, operator, lanes);
-    // A no-op unless the record holds a BpsFeeCommitteeVerifier.
+    // A no-op unless the record holds a BPS verifier.
     drift += checkBpsFees(deployment, BpsConfigLib.readLaneBpsFees(), BpsConfigLib.readVerifierPolicies(chainAlias));
     // A no-op unless the record holds price adapters.
     drift += checkPriceAdapters(deployment);
@@ -500,7 +500,7 @@ contract DriftCheck is Script {
     }
   }
 
-  /// @notice The bps-only state of every recorded BpsFeeCommitteeVerifier vs config:
+  /// @notice The bps-only state of every recorded BPS verifier vs config:
   ///         requireAllTokensPriced vs its verifier entry, each recorded price adapter vs
   ///         the verifier's token -> adapter mapping, and each lane leaving this chain
   ///         under its tag vs the fee config keyed by the lane's destination. An absent
@@ -524,7 +524,7 @@ contract DriftCheck is Script {
       }
 
       require(entry.addr.code.length != 0, "DriftCheck: no code at recorded bps verifier (wrong --rpc-url?)");
-      BpsFeeCommitteeVerifier bps = BpsFeeCommitteeVerifier(entry.addr);
+      IBpsFeeVerifier bps = IBpsFeeVerifier(entry.addr);
       drift += _diffBool(
         string.concat(prefix, "requireAllTokensPriced"), declaredRequireAll, bps.requireAllTokensPriced()
       );
@@ -598,8 +598,7 @@ contract DriftCheck is Script {
     bool declaredRequireAll,
     BpsConfigLib.LaneBpsFee[] memory laneFees
   ) private pure returns (uint256 drift) {
-    string memory suffix =
-      string.concat(" - verifier ", ConfigLib.tagToString(tag), " is not a BpsFeeCommitteeVerifier");
+    string memory suffix = string.concat(" - verifier ", ConfigLib.tagToString(tag), " is not a BPS verifier");
     if (declaredRequireAll) {
       console2.log(string.concat("DRIFT_DETECTED requireAllTokensPriced declared", suffix));
       ++drift;

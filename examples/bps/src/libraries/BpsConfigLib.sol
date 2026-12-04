@@ -20,8 +20,9 @@ import {Vm} from "forge-std/Vm.sol";
 library BpsConfigLib {
   Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
-  /// @dev The deployment record's `contract` for a bps verifier (DeployBpsVerifier).
-  string internal constant BPS_VERIFIER_CONTRACT = "BpsFeeCommitteeVerifier";
+  /// @dev The two concrete BPS verifier records.
+  string internal constant BPS_COMMITTEE_VERIFIER_CONTRACT = "BpsFeeCommitteeVerifier";
+  string internal constant BPS_BASE_VERIFIER_CONTRACT = "BpsFeeBaseVerifier";
   uint16 internal constant MAX_FEE_BPS = 10_000;
 
   /// @dev One lane's declared bps fee policy, with the lane identity it applies under:
@@ -172,12 +173,12 @@ library BpsConfigLib {
   function isBpsVerifier(
     Types.VerifierDeployment memory entry
   ) internal pure returns (bool) {
-    return _eq(ConfigLib.verifierContractName(entry.contractName), BPS_VERIFIER_CONTRACT);
+    string memory name = ConfigLib.verifierContractName(entry.contractName);
+    return _eq(name, BPS_COMMITTEE_VERIFIER_CONTRACT) || _eq(name, BPS_BASE_VERIFIER_CONTRACT);
   }
 
-  /// @notice Reverts unless `tag` is recorded on this chain as a BpsFeeCommitteeVerifier.
-  ///         The bps setters do not exist on a stock CommitteeVerifier, so nothing may be
-  ///         built for one.
+  /// @notice Reverts unless `tag` is recorded on this chain as one of the BPS verifier variants.
+  ///         The bps setters do not exist on a stock CommitteeVerifier, so nothing may be built for one.
   function requireBpsVerifier(
     Types.Deployment memory deployment,
     bytes4 tag
@@ -193,9 +194,11 @@ library BpsConfigLib {
           deployment.aliasName,
           " is recorded as ",
           ConfigLib.verifierContractName(deployment.verifiers[i].contractName),
-          ", not ",
-          BPS_VERIFIER_CONTRACT,
-          " - bps settings apply only to a verifier deployed with make deploy-bps-verifier"
+          ", not a BPS verifier (",
+          BPS_COMMITTEE_VERIFIER_CONTRACT,
+          " or ",
+          BPS_BASE_VERIFIER_CONTRACT,
+          ") - bps settings apply only to a verifier deployed with make deploy-bps-committee-verifier or make deploy-bps-base-verifier"
         )
       );
       return;
