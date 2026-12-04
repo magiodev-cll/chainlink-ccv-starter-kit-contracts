@@ -12,9 +12,7 @@
 #    VersionedVerifierResolver   (none)
 #    CommitteeVerifier           (DynamicConfig, string[] storageLocations, address rmn,
 #                                 bytes4 versionTag) — one deploy per recorded versionTag
-#    BpsFeeCommitteeVerifier     same constructor; each verifier entry's "contract" picks
-#                                the source (no "contract" = a plain CommitteeVerifier)
-#    WstETHUSD[L2]PriceAdapter   per "contract" in priceAdapters[] — one per recorded token
+#    (examples extend the contract -> source map through CCV_VERIFY_EXTRA)
 #
 #  The record stores each contract's args pre-encoded, so nothing here reconstructs them
 #  and no constructor signature is duplicated from the Chainlink contracts.
@@ -123,23 +121,31 @@ if [ -z "$VERIFY_URL" ] && [ "$VERIFY_PROVIDER" = "etherscan" ]; then
 fi
 ZERO="0x0000000000000000000000000000000000000000"
 
+# Example modules add their contract -> source map here. The file defines
+# EXTRA_VERIFIER_SRC / EXTRA_ADAPTER_SRC as function names.
+if [ -n "${CCV_VERIFY_EXTRA:-}" ]; then
+    # shellcheck source=/dev/null
+    source "$CCV_VERIFY_EXTRA"
+fi
+
 FACTORY_SRC="node_modules/@chainlink/contracts-ccip/contracts/CREATE2Factory.sol:CREATE2Factory"
 RESOLVER_SRC="node_modules/@chainlink/contracts-ccip/contracts/ccvs/VersionedVerifierResolver.sol:VersionedVerifierResolver"
 # A verifier entry's recorded "contract" -> the source forge verifies it against.
 verifier_src() {
     case "$1" in
         CommitteeVerifier) echo "node_modules/@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol:CommitteeVerifier" ;;
-        BpsFeeCommitteeVerifier) echo "examples/bps/src/components/BpsFeeCommitteeVerifier.sol:BpsFeeCommitteeVerifier" ;;
-        *) return 1 ;;
+        *)
+            if [ -n "${EXTRA_VERIFIER_SRC:-}" ]; then "$EXTRA_VERIFIER_SRC" "$1"; else return 1; fi
+            ;;
     esac
 }
 
 # A price adapter entry's recorded "contract" -> its source.
 adapter_src() {
     case "$1" in
-        WstETHUSDPriceAdapter) echo "examples/bps/src/components/WstETHUSDPriceAdapter.sol:WstETHUSDPriceAdapter" ;;
-        WstETHUSDL2PriceAdapter) echo "examples/bps/src/components/WstETHUSDL2PriceAdapter.sol:WstETHUSDL2PriceAdapter" ;;
-        *) return 1 ;;
+        *)
+            if [ -n "${EXTRA_ADAPTER_SRC:-}" ]; then "$EXTRA_ADAPTER_SRC" "$1"; else return 1; fi
+            ;;
     esac
 }
 
