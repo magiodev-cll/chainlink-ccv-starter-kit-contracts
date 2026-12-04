@@ -27,6 +27,17 @@ A verifier inherits `VerifiedTermsVerifier` and calls `_recordPendingReleaseOrMi
 
 The terms include the source chain, source and destination pools, original sender, source and local amounts, recipient, finality, and local token. The hook and verifier must use the same `VerifiedTermsCodec`.
 
+## BPS fee verifier example
+
+`examples/bps/src/components/BpsFeeBaseVerifier.sol` composes this module with the BPS fee policy
+from `examples/bps/src/components/` and `examples/bps/src/libraries/`. It inherits `BaseVerifier` directly, records
+the pending terms in `verifyMessage`, and exposes the same committee surface as
+`BpsFeeCommitteeVerifier`. See `examples/bps/README.md` for the flow and the deployment
+notes.
+
 ## Tests
 
 `test/DelegatedMinterVerifier.t.sol` covers the binding, the pending store, consumer authorization, and the exact terms check.
+
+`examples/bps/test/BpsFeeBaseVerifier.t.sol` covers the BPS fee policy and the pending-terms
+record on the example verifier.

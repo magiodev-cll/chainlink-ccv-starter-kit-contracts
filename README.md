@@ -52,6 +52,12 @@ The repository also contains two reusable verifier patterns:
 
 See [Verified terms](docs/src/verified-terms.md) and [Delegated minter verifier](docs/src/delegated-minter.md).
 
+## Examples
+
+- [`examples/bps/`](examples/bps/): the BPS fee verifier, the wstETH price adapters, and
+  `BpsFeeBaseVerifier`, which composes the fee policy with the verified-terms flow. The
+  contracts are a reference implementation.
+
 ## Layout
 
 ```
@@ -66,6 +72,7 @@ script/
 src/lib/         ConfigLib, BaseScript (EOA/Safe switch), Types
 src/verified-terms/  hook-based release or mint terms
 src/delegated-minter/ generic issuer-attested verifier and thin pool
+examples/bps/    BPS fee verifier, price adapters, and verified-terms reference
 artifacts/       forge build output (foundry.toml: out = "artifacts")
 out/safe/        generated Safe Transaction Builder JSON, one subdir per chain alias
 test/            unit + integration tests
