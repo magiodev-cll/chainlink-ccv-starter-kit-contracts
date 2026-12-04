@@ -6,9 +6,9 @@
 .PHONY: help install install-forge build build-dev clean \
         check-forge seed-operator-config \
         test sync-selftest fmt fmt-check lint lint-sh lint-typos \
-        bootstrap-factory deploy-resolver deploy-verifier deploy-bps-verifier deploy-bps-base-verifier deploy-price-adapter verify \
+        bootstrap-factory deploy-resolver deploy-verifier verify \
         apply-remote-config pause-lane apply-allowlists apply-signature-configs \
-        set-dynamic-config set-finality-config update-storage-locations apply-bps-config remove-price-adapter \
+        set-dynamic-config set-finality-config update-storage-locations \
         apply-inbound apply-outbound set-fee-aggregator apply-factory-allowlist \
         transfer-owner accept-owner cancel-owner \
         transfer-sla accept-sla cancel-sla \
@@ -25,7 +25,6 @@ FOUNDRY_VERSION = 1.8.1
 CHAIN   ?=
 LANE    ?=
 TAG     ?=
-TOKEN   ?=                  # token address, for deploy-price-adapter
 SELECTOR ?=                 # CCIP chain selector, for add-chain
 CCIP_ENV ?=                 # discover catalog: mainnet (default) | testnet
 TARGET  ?=                  # ownership target: verifier:<tag> | resolver | factory
@@ -175,27 +174,6 @@ deploy-verifier:  ## CommitteeVerifier for TAG; appends to the deployment record
 	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script script/deploy/DeployVerifier.s.sol \
 		--sig "run(string,bytes4)" $(CHAIN) $(TAG) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
 
-deploy-bps-verifier: ## BpsFeeCommitteeVerifier for TAG; same config + record as deploy-verifier | caller=deployer | mode=eoa
-	@test -n "$(CHAIN)"   || { echo "CHAIN is required, e.g. make deploy-bps-verifier CHAIN=sepolia TAG=0x00020001"; exit 2; }
-	@test -n "$(TAG)"     || { echo "TAG is required (the verifier's bytes4 versionTag, e.g. TAG=0x00020001)"; exit 2; }
-	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)";                exit 2; }
-	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script examples/bps/script/deploy/DeployBpsVerifier.s.sol --tc DeployBpsVerifier \
-		--sig "run(string,bytes4)" $(CHAIN) $(TAG) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
-
-deploy-bps-base-verifier: ## BpsFeeBaseVerifier for TAG; verified-terms verifier, same config + record as deploy-verifier | caller=deployer | mode=eoa
-	@test -n "$(CHAIN)"   || { echo "CHAIN is required, e.g. make deploy-bps-base-verifier CHAIN=sepolia TAG=0x00030001"; exit 2; }
-	@test -n "$(TAG)"     || { echo "TAG is required (the verifier's bytes4 versionTag, e.g. TAG=0x00030001)"; exit 2; }
-	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)";                exit 2; }
-	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script examples/bps/script/deploy/DeployBpsFeeBaseVerifier.s.sol \
-		--sig "run(string,bytes4)" $(CHAIN) $(TAG) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
-
-deploy-price-adapter: ## price adapter declared for TOKEN in the operator file; appends to the deployment record | caller=deployer | mode=eoa
-	@test -n "$(CHAIN)"   || { echo "CHAIN is required, e.g. make deploy-price-adapter CHAIN=sepolia TOKEN=0x..."; exit 2; }
-	@test -n "$(TOKEN)"   || { echo "TOKEN is required (the token the adapter prices; its priceAdapters[] entry is read from config)"; exit 2; }
-	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)";                exit 2; }
-	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script examples/bps/script/deploy/DeployPriceAdapter.s.sol --tc DeployPriceAdapter \
-		--sig "run(string,address)" $(CHAIN) $(TOKEN) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
-
 verify:           ## source-verify recorded contracts; ONLY=factory|resolver|verifiers|verifier:<tag>|adapters|adapter:<token> | caller=deployer | mode=n/a
 	@test -n "$(CHAIN)" || { echo "CHAIN is required, e.g. make verify CHAIN=sepolia"; exit 2; }
 # `origin`, not the value: an unset ONLY means "verify everything" and omits the flag,
@@ -230,15 +208,6 @@ set-finality-config: ## verifier allowed-finality cap from operator config | cal
 update-storage-locations: ## verifier storageLocations (caller: storageLocationsAdmin) | caller=storageLocationsAdmin | mode=eoa,safe
 	$(need-tag)
 	$(call run-script,script/configure/UpdateStorageLocations.s.sol,"run(string,bytes4)",$(CHAIN) $(TAG))
-
-# ---- configure: BpsFeeCommitteeVerifier only (apply: CHAIN + TAG; remove: CHAIN + TOKEN) ----
-apply-bps-config: ## bps verifier only: recorded price adapters, lane bpsFeeConfig, requireAllTokensPriced; after apply-remote-config | caller=owner | mode=eoa,safe
-	$(need-tag)
-	$(call run-script,examples/bps/script/configure/ApplyBpsFeeConfig.s.sol,"run(string,bytes4)",$(CHAIN) $(TAG))
-
-remove-price-adapter: ## bps verifiers only: unregister TOKEN's adapter on every bps verifier, then drop its record entry; delete its priceAdapters entry first | caller=owner | mode=eoa,safe
-	@test -n "$(TOKEN)" || { echo "TOKEN is required (the token whose adapter to retire)"; exit 2; }
-	$(call run-script,examples/bps/script/configure/RemovePriceAdapter.s.sol,"run(string,address)",$(CHAIN) $(TOKEN))
 
 # ---- configure: resolver-scoped (CHAIN only) ----
 apply-inbound:    ## resolver inbound map (versionTag -> verifier) for lanes INTO this chain | caller=owner | mode=eoa,safe
