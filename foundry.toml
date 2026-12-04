@@ -63,6 +63,19 @@ optimizer_runs = 200
 [profile.ci]
 deny = "warnings"
 
+# ---------------------------------------------------------------------------
+# Example profile: compiles one `examples/<name>/` package against the same
+# compiler settings as the kit. Sources and tests live under examples/, so the
+# default profile stays generic.
+# Run with: FOUNDRY_PROFILE=bps forge test
+# ---------------------------------------------------------------------------
+[profile.bps]
+src = "examples/bps/src"
+test = "examples/bps/test"
+script = "examples/bps/script"
+out = "artifacts/bps"
+cache_path = "cache/bps"
+
 # Needs forge >= 1.8.0. These two rules ignore inline directives, so config exclusion
 # is the only option. Re-evaluate if deployable contracts are ever added to src/.
 [lint]
