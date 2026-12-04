@@ -8,8 +8,8 @@ import {ICrossChainVerifierV1} from "@chainlink/contracts-ccip/contracts/interfa
 import {Client} from "@chainlink/contracts-ccip/contracts/libraries/Client.sol";
 import {FinalityCodec} from "@chainlink/contracts-ccip/contracts/libraries/FinalityCodec.sol";
 
-import {IPriceAdapter} from "./../price-adapters/IPriceAdapter.sol";
-import {BpsFeeConfig} from "./BpsFeeConfig.sol";
+import {IPriceAdapter} from "../interfaces/IPriceAdapter.sol";
+import {BpsFeeConfig} from "../libraries/BpsFeeConfig.sol";
 
 /// @title BpsFeeCommitteeVerifier
 /// @notice A thin {CommitteeVerifier} subclass that charges the CCV operator a

@@ -4,12 +4,12 @@ pragma solidity 0.8.26;
 // vm.serializeX accumulates into the object; only the final call returns the JSON.
 // forge-lint: disable-start(unused-return)
 
-import {BpsFeeCommitteeVerifier} from "../../src/bps/BpsFeeCommitteeVerifier.sol";
+import {BpsFeeCommitteeVerifier} from "../../examples/bps/src/components/BpsFeeCommitteeVerifier.sol";
+import {BpsConfigLib} from "../../examples/bps/src/libraries/BpsConfigLib.sol";
+import {PriceAdapterLib} from "../../examples/bps/src/libraries/PriceAdapterLib.sol";
 import {BaseScript} from "../../src/lib/BaseScript.sol";
-import {BpsConfigLib} from "../../src/lib/BpsConfigLib.sol";
 import {ConfigLib} from "../../src/lib/ConfigLib.sol";
 import {FinalityConfigLib} from "../../src/lib/FinalityConfigLib.sol";
-import {PriceAdapterLib} from "../../src/lib/PriceAdapterLib.sol";
 import {Types} from "../../src/lib/Types.sol";
 import {CREATE2Factory} from "@chainlink/contracts-ccip/contracts/CREATE2Factory.sol";
 import {CommitteeVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol";
