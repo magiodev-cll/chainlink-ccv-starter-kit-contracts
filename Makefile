@@ -179,14 +179,14 @@ deploy-bps-verifier: ## BpsFeeCommitteeVerifier for TAG; same config + record as
 	@test -n "$(CHAIN)"   || { echo "CHAIN is required, e.g. make deploy-bps-verifier CHAIN=sepolia TAG=0x00020001"; exit 2; }
 	@test -n "$(TAG)"     || { echo "TAG is required (the verifier's bytes4 versionTag, e.g. TAG=0x00020001)"; exit 2; }
 	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)";                exit 2; }
-	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script script/deploy/DeployBpsVerifier.s.sol --tc DeployBpsVerifier \
+	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script examples/bps/script/deploy/DeployBpsVerifier.s.sol --tc DeployBpsVerifier \
 		--sig "run(string,bytes4)" $(CHAIN) $(TAG) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
 
 deploy-price-adapter: ## price adapter declared for TOKEN in the operator file; appends to the deployment record | caller=deployer | mode=eoa
 	@test -n "$(CHAIN)"   || { echo "CHAIN is required, e.g. make deploy-price-adapter CHAIN=sepolia TOKEN=0x..."; exit 2; }
 	@test -n "$(TOKEN)"   || { echo "TOKEN is required (the token the adapter prices; its priceAdapters[] entry is read from config)"; exit 2; }
 	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)";                exit 2; }
-	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script script/deploy/DeployPriceAdapter.s.sol --tc DeployPriceAdapter \
+	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script examples/bps/script/deploy/DeployPriceAdapter.s.sol --tc DeployPriceAdapter \
 		--sig "run(string,address)" $(CHAIN) $(TOKEN) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
 
 verify:           ## source-verify recorded contracts; ONLY=factory|resolver|verifiers|verifier:<tag>|adapters|adapter:<token> | caller=deployer | mode=n/a
@@ -227,11 +227,11 @@ update-storage-locations: ## verifier storageLocations (caller: storageLocations
 # ---- configure: BpsFeeCommitteeVerifier only (apply: CHAIN + TAG; remove: CHAIN + TOKEN) ----
 apply-bps-config: ## bps verifier only: recorded price adapters, lane bpsFeeConfig, requireAllTokensPriced; after apply-remote-config | caller=owner | mode=eoa,safe
 	$(need-tag)
-	$(call run-script,script/configure/ApplyBpsFeeConfig.s.sol,"run(string,bytes4)",$(CHAIN) $(TAG))
+	$(call run-script,examples/bps/script/configure/ApplyBpsFeeConfig.s.sol,"run(string,bytes4)",$(CHAIN) $(TAG))
 
 remove-price-adapter: ## bps verifiers only: unregister TOKEN's adapter on every bps verifier, then drop its record entry; delete its priceAdapters entry first | caller=owner | mode=eoa,safe
 	@test -n "$(TOKEN)" || { echo "TOKEN is required (the token whose adapter to retire)"; exit 2; }
-	$(call run-script,script/configure/RemovePriceAdapter.s.sol,"run(string,address)",$(CHAIN) $(TOKEN))
+	$(call run-script,examples/bps/script/configure/RemovePriceAdapter.s.sol,"run(string,address)",$(CHAIN) $(TOKEN))
 
 # ---- configure: resolver-scoped (CHAIN only) ----
 apply-inbound:    ## resolver inbound map (versionTag -> verifier) for lanes INTO this chain | caller=owner | mode=eoa,safe
