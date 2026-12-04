@@ -43,6 +43,15 @@ On **every chain, on both sides of every lane**:
 Only the **resolver** needs a deterministic address. Verifiers rotate behind it; a chain
 can run several at once, each identified by an immutable `bytes4` **versionTag**.
 
+## Shared modules
+
+The repository also contains two reusable verifier patterns:
+
+- `src/verified-terms/`: hook-based release or mint terms. The verifier records the terms, the destination hook consumes them, and the hook owns the durable replay map.
+- `src/delegated-minter/`: `DelegatedMinterVerifier` on top of `BaseVerifier`, plus `DelegatedMinterTokenPool`. The issuer keeps `_lockOrBurn` and `_releaseOrMint`, which cover lock/release and burn/mint tokens.
+
+See [Verified terms](docs/src/verified-terms.md) and [Delegated minter verifier](docs/src/delegated-minter.md).
+
 ## Layout
 
 ```
@@ -55,6 +64,8 @@ script/
   fees/          SweepFees + BalanceReport
   governance/    ValidateConfig, SnapshotOperator, DriftCheck, LaneParityCheck, deployments-report (+ wrappers)
 src/lib/         ConfigLib, BaseScript (EOA/Safe switch), Types
+src/verified-terms/  hook-based release or mint terms
+src/delegated-minter/ generic issuer-attested verifier and thin pool
 artifacts/       forge build output (foundry.toml: out = "artifacts")
 out/safe/        generated Safe Transaction Builder JSON, one subdir per chain alias
 test/            unit + integration tests
@@ -81,6 +92,7 @@ chapter that explains it in depth.
 make test          # hermetic; no RPC; seeds config/operator.json if absent
 make sync-selftest   # offline config-sync selftest
 make drift CHAIN=sepolia RPC_URL=$SEPOLIA_RPC_URL
+forge test --match-contract DelegatedMinterVerifierTest   # shared verifier and pool base
 ```
 
 ## Deployed addresses
