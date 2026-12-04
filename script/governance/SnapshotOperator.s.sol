@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 // vm.serializeX accumulates into the object; only the final call returns the JSON.
 // forge-lint: disable-start(unused-return)
 
-import {BpsFeeCommitteeVerifier} from "../../examples/bps/src/components/BpsFeeCommitteeVerifier.sol";
+import {IBpsFeeVerifier} from "../../examples/bps/src/interfaces/IBpsFeeVerifier.sol";
 import {BpsConfigLib} from "../../examples/bps/src/libraries/BpsConfigLib.sol";
 import {PriceAdapterLib} from "../../examples/bps/src/libraries/PriceAdapterLib.sol";
 import {BaseScript} from "../../src/lib/BaseScript.sol";
@@ -37,7 +37,7 @@ import {console2} from "forge-std/console2.sol";
 ///      two-step ownership handover cannot be captured. The verifier's pending
 ///      storage-locations admin IS readable and is reported to the console (it has no
 ///      home in the operator schema, which records settled state only).
-/// @dev BpsFeeCommitteeVerifier extras: each bps verifier entry gets its live
+/// @dev BPS verifier extras: each bps verifier entry gets its live
 ///      `requireAllTokensPriced`, and `priceAdapters[]` is rebuilt from the adapters the
 ///      bps verifiers point at (`getPriceAdapter(token)`), described from each adapter's
 ///      public immutables. The verifier cannot list its tokens, so the token list is the
@@ -203,7 +203,7 @@ contract SnapshotOperator is BaseScript {
   }
 
   // --------------------------------------------------------------------------
-  //  BpsFeeCommitteeVerifier extras
+  //  BPS verifier extras
   // --------------------------------------------------------------------------
 
   /// @notice `requireAllTokensPriced` of every recorded bps verifier; stock verifiers have
@@ -217,7 +217,7 @@ contract SnapshotOperator is BaseScript {
       if (!BpsConfigLib.isBpsVerifier(deployment.verifiers[i])) continue;
       policies[n++] = BpsConfigLib.VerifierBpsPolicy({
         versionTag: deployment.verifiers[i].versionTag,
-        requireAllTokensPriced: BpsFeeCommitteeVerifier(deployment.verifiers[i].addr).requireAllTokensPriced()
+        requireAllTokensPriced: IBpsFeeVerifier(deployment.verifiers[i].addr).requireAllTokensPriced()
       });
     }
     assembly {
@@ -312,7 +312,7 @@ contract SnapshotOperator is BaseScript {
   ) private view returns (address found) {
     for (uint256 i = 0; i < deployment.verifiers.length; ++i) {
       if (!BpsConfigLib.isBpsVerifier(deployment.verifiers[i])) continue;
-      address a = address(BpsFeeCommitteeVerifier(deployment.verifiers[i].addr).getPriceAdapter(token));
+      address a = address(IBpsFeeVerifier(deployment.verifiers[i].addr).getPriceAdapter(token));
       if (a == address(0)) continue;
       if (found == address(0)) {
         found = a;
