@@ -137,7 +137,7 @@ Two constructor arguments are **immutable**:
 make deploy-bps-verifier CHAIN=sepolia TAG=0x00020001 RPC_URL=$SEPOLIA_RPC_URL
 ```
 
-Deploys `BpsFeeCommitteeVerifier` (`src/bps/`) instead of the stock `CommitteeVerifier`.
+Deploys `BpsFeeCommitteeVerifier` (`examples/bps/src/components/`) instead of the stock `CommitteeVerifier`.
 `DeployBpsVerifier` subclasses `DeployVerifier` and only swaps the implementation, so
 everything above applies unchanged: the same arguments, the same operator `verifiers[]`
 entry for the tag, the same up-front checks and role handover, and the same record
