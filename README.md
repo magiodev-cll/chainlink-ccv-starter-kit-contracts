@@ -54,6 +54,9 @@ See [Verified terms](docs/src/verified-terms.md) and [Delegated minter verifier]
 
 ## Examples
 
+- [`examples/attested/`](examples/attested/): an issuer-attested verifier with a signer
+  quorum, lane config, and an issuer token-mover seam. It is the generic shape of the
+  BitGo bridge.
 - [`examples/bps/`](examples/bps/): the BPS fee verifier, the wstETH price adapters, and
   `BpsFeeBaseVerifier`, which composes the fee policy with the verified-terms flow. The
   contracts are a reference implementation.

@@ -84,6 +84,12 @@ contract ExampleVerifier is DelegatedMinterVerifier {
 }
 ```
 
+## Attested verifier example
+
+[`examples/attested/`](../examples/attested/README.md) is a complete issuer-attested
+implementation: signer quorum, lane config, attestation codec, and an `IIssuerTokenMover`
+seam for the issuer's burn and mint calls.
+
 ## Tests
 
 `test/DelegatedMinterVerifier.t.sol` covers the caller gates, the version prefix, the full message binding, the two hooks, the pending terms store, and the thin pool surface.
