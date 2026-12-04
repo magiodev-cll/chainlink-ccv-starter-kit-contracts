@@ -129,7 +129,7 @@ RESOLVER_SRC="node_modules/@chainlink/contracts-ccip/contracts/ccvs/VersionedVer
 verifier_src() {
     case "$1" in
         CommitteeVerifier) echo "node_modules/@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol:CommitteeVerifier" ;;
-        BpsFeeCommitteeVerifier) echo "src/bps/BpsFeeCommitteeVerifier.sol:BpsFeeCommitteeVerifier" ;;
+        BpsFeeCommitteeVerifier) echo "examples/bps/src/components/BpsFeeCommitteeVerifier.sol:BpsFeeCommitteeVerifier" ;;
         *) return 1 ;;
     esac
 }
@@ -137,8 +137,8 @@ verifier_src() {
 # A price adapter entry's recorded "contract" -> its source.
 adapter_src() {
     case "$1" in
-        WstETHUSDPriceAdapter) echo "src/price-adapters/WstETHUSDPriceAdapter.sol:WstETHUSDPriceAdapter" ;;
-        WstETHUSDL2PriceAdapter) echo "src/price-adapters/WstETHUSDL2PriceAdapter.sol:WstETHUSDL2PriceAdapter" ;;
+        WstETHUSDPriceAdapter) echo "examples/bps/src/components/WstETHUSDPriceAdapter.sol:WstETHUSDPriceAdapter" ;;
+        WstETHUSDL2PriceAdapter) echo "examples/bps/src/components/WstETHUSDL2PriceAdapter.sol:WstETHUSDL2PriceAdapter" ;;
         *) return 1 ;;
     esac
 }
