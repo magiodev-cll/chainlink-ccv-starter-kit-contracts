@@ -4,20 +4,22 @@ pragma solidity 0.8.26;
 
 import {IERC20} from "@openzeppelin/contracts@5.3.0/token/ERC20/IERC20.sol";
 
-import {VerifierOwnedTokenPool} from "../../../../src/delegated-minter/components/VerifierOwnedTokenPool.sol";
+import {
+  DelegatedMinterTokenPool
+} from "../../../../src/delegated-minter/components/DelegatedMinterTokenPool.sol";
 
-/// @notice Example pool for a verifier that owns the token movement. It extends the kit's
-///         thin pool and only names the implementation.
-contract AttestedTokenPool is VerifierOwnedTokenPool {
+/// @notice Concrete pool for the attested example. The generic behavior is in
+///         {DelegatedMinterTokenPool}; this contract only names the example deployment.
+contract AttestedTokenPool is DelegatedMinterTokenPool {
   constructor(
     IERC20 token,
     uint8 localTokenDecimals,
     address verifier,
     address rmnProxy,
     address router
-  ) VerifierOwnedTokenPool(token, localTokenDecimals, verifier, rmnProxy, router) {}
+  ) DelegatedMinterTokenPool(token, localTokenDecimals, verifier, rmnProxy, router) {}
 
-  function typeAndVersion() external pure override returns (string memory) {
+  function typeAndVersion() external pure virtual override returns (string memory) {
     return "AttestedTokenPool 1.0.0";
   }
 }

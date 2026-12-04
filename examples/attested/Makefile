@@ -1,7 +1,7 @@
 # Attested verifier example. Run from the repository root.
 #
 #   make -f examples/attested/Makefile test
-#   make -f examples/attested/Makefile deploy-attested-verifier CHAIN=... TAG=... RPC_URL=... MOVER=...
+#   make -f examples/attested/Makefile deploy-attested-verifier CHAIN=... TAG=... RPC_URL=... MESSENGER=...
 #
 # The generic kit targets stay in the root Makefile.
 
@@ -11,7 +11,7 @@
 CHAIN   ?=
 TAG     ?=
 RPC_URL ?=
-MOVER   ?=
+MESSENGER   ?=
 SIGNER  ?= --aws
 
 help:             ## list every target
@@ -24,10 +24,10 @@ verify-attested:  ## source-verify the recorded attested verifier | caller=deplo
 	@test -n "$(CHAIN)" || { echo "CHAIN is required, e.g. make verify-attested CHAIN=sepolia"; exit 2; }
 	@CCV_VERIFY_EXTRA=examples/attested/script/deploy/verify-map.sh ./script/deploy/verify.sh $(CHAIN) $(if $(filter-out undefined,$(origin ONLY)),--only $(ONLY))
 
-deploy-attested-verifier: ## AttestedVerifier for TAG; MOVER is the issuer token mover | caller=deployer | mode=eoa
+deploy-attested-verifier: ## AttestedVerifier for TAG; MESSENGER is the issuer token messenger | caller=deployer | mode=eoa
 	@test -n "$(CHAIN)"   || { echo "CHAIN is required, e.g. make deploy-attested-verifier CHAIN=sepolia TAG=0x00030001"; exit 2; }
 	@test -n "$(TAG)"     || { echo "TAG is required (the verifier's bytes4 versionTag)"; exit 2; }
 	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)"; exit 2; }
-	@test -n "$(MOVER)"   || { echo "MOVER is required (the issuer token mover address)"; exit 2; }
-	@FOUNDRY_PROFILE=default MOVER=$(MOVER) OUTPUT_MODE=EOA forge script examples/attested/script/deploy/DeployAttestedVerifier.s.sol \
+	@test -n "$(MESSENGER)"   || { echo "MESSENGER is required (the issuer token messenger address)"; exit 2; }
+	@FOUNDRY_PROFILE=default MESSENGER=$(MESSENGER) OUTPUT_MODE=EOA forge script examples/attested/script/deploy/DeployAttestedVerifier.s.sol \
 		--sig "run(string,bytes4)" $(CHAIN) $(TAG) --rpc-url $(RPC_URL) --broadcast $(SIGNER)

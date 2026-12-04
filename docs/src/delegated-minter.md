@@ -86,9 +86,10 @@ contract ExampleVerifier is DelegatedMinterVerifier {
 
 ## Attested verifier example
 
-[`examples/attested/`](../examples/attested/README.md) is a complete issuer-attested
-implementation: signer quorum, lane config, attestation codec, and an `IIssuerTokenMover`
-seam for the issuer's burn and mint calls.
+[`examples/attested/`](../examples/attested/README.md) is the concrete issuer-attested
+implementation on top of this module: signer quorum, lane config, attestation decoding,
+and an `ITokenMessenger` seam for the issuer's burn and mint calls. [`examples/attested/`](../examples/attested/README.md) shows
+the deploy, tests, and commands.
 
 ## Tests
 

@@ -11,10 +11,11 @@ import {IRouter} from "@chainlink/contracts-ccip/contracts/interfaces/IRouter.so
 import {MessageV1Codec} from "@chainlink/contracts-ccip/contracts/libraries/MessageV1Codec.sol";
 import {IERC20} from "@openzeppelin/contracts@5.3.0/token/ERC20/IERC20.sol";
 
-import {AttestedTokenPool} from "../src/components/AttestedTokenPool.sol";
 import {AttestedVerifier} from "../src/components/AttestedVerifier.sol";
+import {AttestedTokenPool} from "../src/components/AttestedTokenPool.sol";
+import {IVerifiedTermsVerifier} from "../../../src/verified-terms/interfaces/IVerifiedTermsVerifier.sol";
 import {MockERC20} from "./mocks/MockERC20.sol";
-import {MockIssuerTokenMover} from "./mocks/MockIssuerTokenMover.sol";
+import {MockTokenMessenger} from "./mocks/MockTokenMessenger.sol";
 import {MockRMN} from "./mocks/MockRMN.sol";
 import {MockRouter} from "./mocks/MockRouter.sol";
 
@@ -38,7 +39,7 @@ contract AttestedVerifierTest is Test {
   MockRMN internal rmn;
   MockRouter internal router;
   MockERC20 internal token;
-  MockIssuerTokenMover internal mover;
+  MockTokenMessenger internal messenger;
   AttestedVerifier internal verifier;
 
   function setUp() public {
@@ -46,8 +47,8 @@ contract AttestedVerifierTest is Test {
     rmn = new MockRMN();
     router = new MockRouter();
     token = new MockERC20("Token", "TKN");
-    mover = new MockIssuerTokenMover();
-    verifier = new AttestedVerifier(new string[](0), address(rmn), VERSION_TAG, DEST_CHAIN, mover);
+    messenger = new MockTokenMessenger(token);
+    verifier = new AttestedVerifier(new string[](0), address(rmn), VERSION_TAG, DEST_CHAIN, messenger);
 
     BaseVerifier.RemoteChainConfigArgs[] memory configs = new BaseVerifier.RemoteChainConfigArgs[](2);
     configs[0] = BaseVerifier.RemoteChainConfigArgs({
@@ -106,10 +107,10 @@ contract AttestedVerifierTest is Test {
     bytes memory results = verifier.forwardToVerifier(message, messageId, address(0), 0, "");
 
     assertEq(results, abi.encodePacked(VERSION_TAG));
-    assertEq(mover.burnCount(), 1);
-    assertEq(token.balanceOf(address(mover)), AMOUNT);
+    assertEq(messenger.burnCount(), 1);
+    assertEq(token.balanceOf(address(messenger)), AMOUNT);
     assertEq(token.balanceOf(address(verifier)), 0);
-    assertTrue(mover.consumed(messageId));
+    assertTrue(messenger.consumed(messageId));
   }
 
   function test_forwardToVerifier_rejectsWrongOnRamp() public {
@@ -127,9 +128,9 @@ contract AttestedVerifierTest is Test {
     vm.prank(OFF_RAMP);
     verifier.verifyMessage(message, messageId, results);
 
-    assertEq(mover.mintCount(), 1);
+    assertEq(messenger.mintCount(), 1);
     assertEq(token.balanceOf(RECIPIENT), AMOUNT);
-    assertTrue(mover.consumed(messageId));
+    assertTrue(messenger.consumed(messageId));
   }
 
   function test_verifyMessage_rejectsWrongSigner() public {
@@ -204,6 +205,21 @@ contract AttestedVerifierTest is Test {
     verifier.verifyMessage(message, messageId, results);
   }
 
+  function test_getReleaseTerms_matchesTheMessage() public view {
+    (MessageV1Codec.MessageV1 memory message,) = _message();
+    IVerifiedTermsVerifier.ReleaseOrMintTerms memory terms = verifier.getReleaseTerms(message);
+
+    assertEq(terms.sourceChainSelector, SOURCE_CHAIN);
+    assertEq(terms.sourcePool, SOURCE_POOL);
+    assertEq(terms.destPool, DEST_POOL);
+    assertEq(terms.originalSender, SENDER);
+    assertEq(terms.sourceAmount, AMOUNT);
+    assertEq(terms.localAmount, AMOUNT);
+    assertEq(terms.recipient, RECIPIENT);
+    assertEq(terms.finality, FINALITY);
+    assertEq(terms.localToken, address(token));
+  }
+
   function test_tokenPool_reportsTheVerifier() public {
     AttestedTokenPool pool =
       new AttestedTokenPool(IERC20(address(token)), 18, address(verifier), address(rmn), address(router));
@@ -258,6 +274,8 @@ contract AttestedVerifierTest is Test {
       sender: SENDER,
       recipient: RECIPIENT,
       amount: AMOUNT,
+      sourceHash: keccak256("source-burn"),
+      sourceBlockNumber: 1,
       nonce: 1
     });
   }
