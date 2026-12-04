@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {DriftCheck} from "../../../../script/governance/DriftCheck.s.sol";
-import {SnapshotOperator} from "../../../../script/governance/SnapshotOperator.s.sol";
+import {DriftCheckBps} from "../../script/governance/DriftCheckBps.s.sol";
+import {SnapshotOperatorBps} from "../../script/governance/SnapshotOperatorBps.s.sol";
 import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
 import {BpsConfigLib} from "../../src/libraries/BpsConfigLib.sol";
 import {ConfigLib} from "../../../../src/lib/ConfigLib.sol";
@@ -29,7 +29,7 @@ contract SnapshotOperatorBpsTest is CommitteeVerifierSetup {
   uint256 internal constant USD_STALENESS = 3600;
   uint256 internal constant GRACE = 3600;
 
-  SnapshotOperator internal script;
+  SnapshotOperatorBps internal script;
   BpsFeeCommitteeVerifier internal bps;
   address internal l1Token;
   address internal l2Token;
@@ -42,7 +42,7 @@ contract SnapshotOperatorBpsTest is CommitteeVerifierSetup {
 
   function setUp() public virtual override {
     super.setUp();
-    script = new SnapshotOperator();
+    script = new SnapshotOperatorBps();
 
     string[] memory storageLocations = new string[](1);
     storageLocations[0] = "https://aggregator.example/ccv";
@@ -219,7 +219,7 @@ contract SnapshotOperatorBpsTest is CommitteeVerifierSetup {
       string.concat(ALIAS, "-drift"), script.snapshot(deployment), script.snapshotBpsPolicies(deployment)
     );
 
-    DriftCheck drift = new DriftCheck();
+    DriftCheckBps drift = new DriftCheckBps();
     assertEq(
       drift.checkBpsFees(deployment, new BpsConfigLib.LaneBpsFee[](0), BpsConfigLib.readVerifierPoliciesByPath(path)),
       0,
