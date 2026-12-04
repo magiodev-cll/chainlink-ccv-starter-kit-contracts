@@ -2,19 +2,19 @@
 pragma solidity 0.8.26;
 
 import {AttestedVerifier} from "../../src/components/AttestedVerifier.sol";
-import {IIssuerTokenMover} from "../../src/interfaces/IIssuerTokenMover.sol";
+import {ITokenMessenger} from "../../../../src/delegated-minter/interfaces/ITokenMessenger.sol";
 import {ConfigLib} from "../../../../src/lib/ConfigLib.sol";
 import {Types} from "../../../../src/lib/Types.sol";
 import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 
 /// @title DeployAttestedVerifier
-/// @notice Deploys the example attested verifier and records it. The issuer mover is an
+/// @notice Deploys the example attested verifier and records it. The issuer messenger is an
 ///         explicit environment input; the lane config and signer quorum are applied by
 ///         the owner after the deploy.
 ///
 /// Usage:
-///   MOVER=0x... OUTPUT_MODE=EOA forge script examples/attested/script/deploy/DeployAttestedVerifier.s.sol \
+///   MESSENGER=0x... OUTPUT_MODE=EOA forge script examples/attested/script/deploy/DeployAttestedVerifier.s.sol \
 ///     --sig "run(string,bytes4)" sepolia 0x00030001 --rpc-url $SEPOLIA_RPC_URL --broadcast --aws
 contract DeployAttestedVerifier is Script {
   function run(
@@ -31,8 +31,8 @@ contract DeployAttestedVerifier is Script {
     Types.VerifierConfig memory verifierConfig = ConfigLib.verifierConfigByTag(operator, versionTag);
     Types.VerifierRoles memory verifierRoles = verifierConfig.roles;
 
-    address mover = vm.envAddress("MOVER");
-    require(mover != address(0) && mover.code.length != 0, "DeployAttestedVerifier: MOVER must be a contract");
+    address messenger = vm.envAddress("MESSENGER");
+    require(messenger != address(0) && messenger.code.length != 0, "DeployAttestedVerifier: MESSENGER must be a contract");
     require(chainConfig.rmn != address(0), "DeployAttestedVerifier: rmn must be non-zero");
     require(verifierRoles.owner != address(0), "DeployAttestedVerifier: verifier.owner role unset");
 
@@ -44,14 +44,14 @@ contract DeployAttestedVerifier is Script {
       chainConfig.rmn,
       versionTag,
       chainConfig.chainSelector,
-      IIssuerTokenMover(mover)
+      ITokenMessenger(messenger)
     );
 
     console2.log("[DeployAttestedVerifier] chain:", chainAlias);
     console2.log("  implementation: AttestedVerifier");
     console2.log("  verifier deployed:", address(verifier));
     console2.log("  versionTag:", ConfigLib.tagToString(versionTag));
-    console2.log("  mover:", mover);
+    console2.log("  messenger:", messenger);
 
     if (verifierRoles.owner == deployer) {
       console2.log("  owner: deployer");
@@ -70,7 +70,7 @@ contract DeployAttestedVerifier is Script {
       storageLocations: verifierConfig.storageLocations,
       rmn: chainConfig.rmn,
       encodedArgs: abi.encode(
-        verifierConfig.storageLocations, chainConfig.rmn, versionTag, chainConfig.chainSelector, mover
+        verifierConfig.storageLocations, chainConfig.rmn, versionTag, chainConfig.chainSelector, messenger
       )
     });
     _recordVerifier(deployment, record, vm.envOr("ALLOW_TAG_REPLACE", false));

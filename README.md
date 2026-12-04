@@ -55,8 +55,8 @@ See [Verified terms](docs/src/verified-terms.md) and [Delegated minter verifier]
 ## Examples
 
 - [`examples/attested/`](examples/attested/): an issuer-attested verifier with a signer
-  quorum, lane config, and an issuer token-mover seam. It is the generic shape of the
-  BitGo bridge.
+  quorum, lane config, and an issuer token-messenger seam. It implements the kit's
+  `DelegatedMinterVerifier`/`DelegatedMinterTokenPool` base.
 - [`examples/bps/`](examples/bps/): the BPS fee verifier, the wstETH price adapters, and
   `BpsFeeBaseVerifier`, which composes the fee policy with the verified-terms flow. The
   contracts are a reference implementation.
@@ -74,7 +74,7 @@ script/
   governance/    ValidateConfig, SnapshotOperator, DriftCheck, LaneParityCheck, deployments-report (+ wrappers)
 src/lib/         ConfigLib, BaseScript (EOA/Safe switch), Types
 src/verified-terms/  hook-based release or mint terms
-src/delegated-minter/ generic issuer-attested verifier and thin pool
+src/delegated-minter/ base verifier, attested verifier, and thin pool
 examples/bps/    BPS fee verifier, price adapters, and verified-terms reference
 artifacts/       forge build output (foundry.toml: out = "artifacts")
 out/safe/        generated Safe Transaction Builder JSON, one subdir per chain alias
