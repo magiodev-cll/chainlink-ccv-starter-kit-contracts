@@ -76,6 +76,13 @@ script = "examples/bps/script"
 out = "artifacts/bps"
 cache_path = "cache/bps"
 
+[profile.attested]
+src = "examples/attested/src"
+test = "examples/attested/test"
+script = "examples/attested/script"
+out = "artifacts/attested"
+cache_path = "cache/attested"
+
 # Needs forge >= 1.8.0. These two rules ignore inline directives, so config exclusion
 # is the only option. Re-evaluate if deployable contracts are ever added to src/.
 [lint]
