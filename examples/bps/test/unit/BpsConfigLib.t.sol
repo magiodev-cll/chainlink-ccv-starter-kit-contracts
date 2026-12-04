@@ -181,7 +181,7 @@ contract BpsConfigLibTest is Test {
   function test_requireBpsVerifier_rejectsAStockRecord() public {
     vm.expectRevert(
       bytes(
-        "BpsConfigLib: verifier 0x00010001 on zz-scratch is recorded as CommitteeVerifier, not BpsFeeCommitteeVerifier - bps settings apply only to a verifier deployed with make deploy-bps-verifier"
+        "BpsConfigLib: verifier 0x00010001 on zz-scratch is recorded as CommitteeVerifier, not a BPS verifier (BpsFeeCommitteeVerifier or BpsFeeBaseVerifier) - bps settings apply only to a verifier deployed with make deploy-bps-committee-verifier or make deploy-bps-base-verifier"
       )
     );
     harness.requireBpsVerifier(_record("CommitteeVerifier"), TAG);
