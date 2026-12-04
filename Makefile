@@ -6,7 +6,7 @@
 .PHONY: help install install-forge build build-dev clean \
         check-forge seed-operator-config \
         test sync-selftest fmt fmt-check lint lint-sh lint-typos \
-        bootstrap-factory deploy-resolver deploy-verifier deploy-bps-verifier deploy-price-adapter verify \
+        bootstrap-factory deploy-resolver deploy-verifier deploy-bps-verifier deploy-bps-base-verifier deploy-price-adapter verify \
         apply-remote-config pause-lane apply-allowlists apply-signature-configs \
         set-dynamic-config set-finality-config update-storage-locations apply-bps-config remove-price-adapter \
         apply-inbound apply-outbound set-fee-aggregator apply-factory-allowlist \
@@ -180,6 +180,13 @@ deploy-bps-verifier: ## BpsFeeCommitteeVerifier for TAG; same config + record as
 	@test -n "$(TAG)"     || { echo "TAG is required (the verifier's bytes4 versionTag, e.g. TAG=0x00020001)"; exit 2; }
 	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)";                exit 2; }
 	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script examples/bps/script/deploy/DeployBpsVerifier.s.sol --tc DeployBpsVerifier \
+		--sig "run(string,bytes4)" $(CHAIN) $(TAG) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
+
+deploy-bps-base-verifier: ## BpsFeeBaseVerifier for TAG; verified-terms verifier, same config + record as deploy-verifier | caller=deployer | mode=eoa
+	@test -n "$(CHAIN)"   || { echo "CHAIN is required, e.g. make deploy-bps-base-verifier CHAIN=sepolia TAG=0x00030001"; exit 2; }
+	@test -n "$(TAG)"     || { echo "TAG is required (the verifier's bytes4 versionTag, e.g. TAG=0x00030001)"; exit 2; }
+	@test -n "$(RPC_URL)" || { echo "RPC_URL is required (that chain's endpoint)";                exit 2; }
+	@FOUNDRY_PROFILE=default OUTPUT_MODE=EOA forge script examples/bps/script/deploy/DeployBpsFeeBaseVerifier.s.sol \
 		--sig "run(string,bytes4)" $(CHAIN) $(TAG) --rpc-url $(RPC_URL) --broadcast $(SIGNER)
 
 deploy-price-adapter: ## price adapter declared for TOKEN in the operator file; appends to the deployment record | caller=deployer | mode=eoa
