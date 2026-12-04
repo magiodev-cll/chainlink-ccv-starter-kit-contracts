@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.26;
 
-import {IPriceAdapter} from "./IPriceAdapter.sol";
-import {PriceFeedLib} from "./PriceFeedLib.sol";
+import {IPriceAdapter} from "../interfaces/IPriceAdapter.sol";
+import {PriceFeedLib} from "../libraries/PriceFeedLib.sol";
 import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
 
 interface IERC20Decimals {

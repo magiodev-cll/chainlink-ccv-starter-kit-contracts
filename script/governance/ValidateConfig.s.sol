@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {BpsConfigLib} from "../../src/lib/BpsConfigLib.sol";
+import {BpsConfigLib} from "../../examples/bps/src/libraries/BpsConfigLib.sol";
+import {PriceAdapterLib} from "../../examples/bps/src/libraries/PriceAdapterLib.sol";
 import {ConfigLib} from "../../src/lib/ConfigLib.sol";
-import {PriceAdapterLib} from "../../src/lib/PriceAdapterLib.sol";
 import {Types} from "../../src/lib/Types.sol";
 import {Script} from "forge-std/Script.sol";
 import {Vm} from "forge-std/Vm.sol";

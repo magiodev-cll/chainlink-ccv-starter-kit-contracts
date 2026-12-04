@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {BpsFeeConfig} from "../bps/BpsFeeConfig.sol";
-import {ConfigLib} from "./ConfigLib.sol";
-import {Types} from "./Types.sol";
+import {BpsFeeConfig} from "./BpsFeeConfig.sol";
+import {ConfigLib} from "../../../../src/lib/ConfigLib.sol";
+import {Types} from "../../../../src/lib/Types.sol";
 import {Vm} from "forge-std/Vm.sol";
 
 /// @title BpsConfigLib

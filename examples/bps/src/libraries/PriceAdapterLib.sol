@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {WstETHUSDL2PriceAdapter} from "../price-adapters/WstETHUSDL2PriceAdapter.sol";
-import {WstETHUSDPriceAdapter} from "../price-adapters/WstETHUSDPriceAdapter.sol";
-import {ConfigLib} from "./ConfigLib.sol";
-import {Types} from "./Types.sol";
+import {WstETHUSDL2PriceAdapter} from "../components/WstETHUSDL2PriceAdapter.sol";
+import {WstETHUSDPriceAdapter} from "../components/WstETHUSDPriceAdapter.sol";
+import {ConfigLib} from "../../../../src/lib/ConfigLib.sol";
+import {Types} from "../../../../src/lib/Types.sol";
 import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
 import {Vm} from "forge-std/Vm.sol";
 
