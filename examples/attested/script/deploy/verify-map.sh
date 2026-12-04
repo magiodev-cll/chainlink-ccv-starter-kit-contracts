@@ -4,7 +4,7 @@
 
 attested_verifier_src() {
     case "$1" in
-        AttestedVerifier) echo "examples/attested/src/components/AttestedVerifier.sol:AttestedVerifier" ;;
+        AttestedVerifier) echo "src/attested/components/AttestedVerifier.sol:AttestedVerifier" ;;
         *) return 1 ;;
     esac
 }
