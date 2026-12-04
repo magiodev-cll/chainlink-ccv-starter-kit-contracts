@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 import {ApplyBpsFeeConfig} from "../../script/configure/ApplyBpsFeeConfig.s.sol";
-import {DriftCheck} from "../../../../script/governance/DriftCheck.s.sol";
+import {DriftCheckBps} from "../../script/governance/DriftCheckBps.s.sol";
 import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
 import {BpsFeeConfig} from "../../src/libraries/BpsFeeConfig.sol";
 import {BaseScript} from "../../../../src/lib/BaseScript.sol";
@@ -28,7 +28,7 @@ contract ApplyBpsFeeConfigTest is Test {
   address internal constant OTHER_TOKEN = address(0x7002);
 
   ApplyBpsFeeConfig internal script;
-  DriftCheck internal drift;
+  DriftCheckBps internal drift;
   BpsFeeCommitteeVerifier internal bps;
   MockPriceAdapter internal adapter;
   MockPriceAdapter internal otherAdapter;
@@ -56,7 +56,7 @@ contract ApplyBpsFeeConfigTest is Test {
     adapter = new MockPriceAdapter(TOKEN, 400_000);
     otherAdapter = new MockPriceAdapter(OTHER_TOKEN, 100);
     script = new ApplyBpsFeeConfig();
-    drift = new DriftCheck();
+    drift = new DriftCheckBps();
   }
 
   // ===========================================================================
