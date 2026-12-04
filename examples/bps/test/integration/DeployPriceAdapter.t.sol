@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 import {DeployPriceAdapter} from "../../script/deploy/DeployPriceAdapter.s.sol";
-import {DriftCheck} from "../../../../script/governance/DriftCheck.s.sol";
+import {DriftCheckBps} from "../../script/governance/DriftCheckBps.s.sol";
 import {ConfigLib} from "../../../../src/lib/ConfigLib.sol";
 import {PriceAdapterLib} from "../../src/libraries/PriceAdapterLib.sol";
 import {Types} from "../../../../src/lib/Types.sol";
@@ -28,7 +28,7 @@ contract DeployPriceAdapterTest is Test {
   Reader internal reader;
   Harness internal harness;
   PriceAdapterLibHarness internal lib;
-  DriftCheck internal drift;
+  DriftCheckBps internal drift;
 
   function setUp() public {
     vm.createDir("out/governance", true);
@@ -36,7 +36,7 @@ contract DeployPriceAdapterTest is Test {
     reader = new Reader();
     harness = new Harness();
     lib = new PriceAdapterLibHarness();
-    drift = new DriftCheck();
+    drift = new DriftCheckBps();
   }
 
   // ===========================================================================
