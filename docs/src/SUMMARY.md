@@ -13,6 +13,11 @@
 - [Deploying](deploy.md)
 - [Configuring the contracts](configure.md)
 
+## Shared modules
+
+- [Verified terms](verified-terms.md)
+- [Delegated minter verifier](delegated-minter.md)
+
 ## Safe batches and handover
 
 - [Safe batches](safe-batches.md)
