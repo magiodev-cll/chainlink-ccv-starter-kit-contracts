@@ -2,11 +2,11 @@
 pragma solidity 0.8.26;
 
 import {RemovePriceAdapter} from "../../script/configure/RemovePriceAdapter.s.sol";
-import {BpsFeeCommitteeVerifier} from "../../src/bps/BpsFeeCommitteeVerifier.sol";
-import {BaseScript} from "../../src/lib/BaseScript.sol";
-import {BpsConfigLib} from "../../src/lib/BpsConfigLib.sol";
-import {Types} from "../../src/lib/Types.sol";
-import {IPriceAdapter} from "../../src/price-adapters/IPriceAdapter.sol";
+import {BpsFeeCommitteeVerifier} from "../../src/components/BpsFeeCommitteeVerifier.sol";
+import {BaseScript} from "../../../../src/lib/BaseScript.sol";
+import {BpsConfigLib} from "../../src/libraries/BpsConfigLib.sol";
+import {Types} from "../../../../src/lib/Types.sol";
+import {IPriceAdapter} from "../../src/interfaces/IPriceAdapter.sol";
 import {MockPriceAdapter} from "../mocks/MockPriceAdapter.sol";
 import {CommitteeVerifier} from "@chainlink/contracts-ccip/contracts/ccvs/CommitteeVerifier.sol";
 import {Test} from "forge-std/Test.sol";

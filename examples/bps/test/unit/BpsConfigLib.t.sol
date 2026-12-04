@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {BpsFeeConfig} from "../../src/bps/BpsFeeConfig.sol";
-import {BpsConfigLib} from "../../src/lib/BpsConfigLib.sol";
-import {Types} from "../../src/lib/Types.sol";
+import {BpsFeeConfig} from "../../src/libraries/BpsFeeConfig.sol";
+import {BpsConfigLib} from "../../src/libraries/BpsConfigLib.sol";
+import {Types} from "../../../../src/lib/Types.sol";
 import {Test} from "forge-std/Test.sol";
 
 /// @dev External seam: vm.expectRevert needs the revert one call deeper than the test.

@@ -3,8 +3,8 @@ pragma solidity ^0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 
-import {PriceFeedLib} from "../src/price-adapters/PriceFeedLib.sol";
-import {WstETHUSDPriceAdapter} from "../src/price-adapters/WstETHUSDPriceAdapter.sol";
+import {PriceFeedLib} from "../src/libraries/PriceFeedLib.sol";
+import {WstETHUSDPriceAdapter} from "../src/components/WstETHUSDPriceAdapter.sol";
 
 import {MockAggregatorV3} from "./mocks/MockAggregatorV3.sol";
 import {MockWstETH} from "./mocks/MockWstETH.sol";

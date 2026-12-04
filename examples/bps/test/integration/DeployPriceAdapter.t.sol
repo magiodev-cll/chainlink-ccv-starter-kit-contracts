@@ -2,12 +2,12 @@
 pragma solidity 0.8.26;
 
 import {DeployPriceAdapter} from "../../script/deploy/DeployPriceAdapter.s.sol";
-import {DriftCheck} from "../../script/governance/DriftCheck.s.sol";
-import {ConfigLib} from "../../src/lib/ConfigLib.sol";
-import {PriceAdapterLib} from "../../src/lib/PriceAdapterLib.sol";
-import {Types} from "../../src/lib/Types.sol";
-import {WstETHUSDL2PriceAdapter} from "../../src/price-adapters/WstETHUSDL2PriceAdapter.sol";
-import {WstETHUSDPriceAdapter} from "../../src/price-adapters/WstETHUSDPriceAdapter.sol";
+import {DriftCheck} from "../../../../script/governance/DriftCheck.s.sol";
+import {ConfigLib} from "../../../../src/lib/ConfigLib.sol";
+import {PriceAdapterLib} from "../../src/libraries/PriceAdapterLib.sol";
+import {Types} from "../../../../src/lib/Types.sol";
+import {WstETHUSDL2PriceAdapter} from "../../src/components/WstETHUSDL2PriceAdapter.sol";
+import {WstETHUSDPriceAdapter} from "../../src/components/WstETHUSDPriceAdapter.sol";
 import {MockAggregatorV3} from "../mocks/MockAggregatorV3.sol";
 import {MockPriceAdapter} from "../mocks/MockPriceAdapter.sol";
 import {MockWstETH} from "../mocks/MockWstETH.sol";
