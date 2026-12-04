@@ -10,30 +10,24 @@ import {MessageV1Codec} from "@chainlink/contracts-ccip/contracts/libraries/Mess
 import {IERC20} from "@openzeppelin/contracts@5.3.0/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts@5.3.0/token/ERC20/utils/SafeERC20.sol";
 
-import {
-  DelegatedMinterVerifier
-} from "../../../../src/delegated-minter/components/DelegatedMinterVerifier.sol";
-import {
-  IVerifiedTermsVerifier
-} from "../../../../src/verified-terms/interfaces/IVerifiedTermsVerifier.sol";
-import {
-  VerifiedTermsLaneValidation
-} from "../../../../src/verified-terms/libraries/VerifiedTermsLaneValidation.sol";
-import {IIssuerTokenMover} from "../interfaces/IIssuerTokenMover.sol";
+import {IVerifiedTermsVerifier} from "../../../../src/verified-terms/interfaces/IVerifiedTermsVerifier.sol";
+import {VerifiedTermsLaneValidation} from "../../../../src/verified-terms/libraries/VerifiedTermsLaneValidation.sol";
+import {ITokenMessenger} from "../../../../src/delegated-minter/interfaces/ITokenMessenger.sol";
+import {DelegatedMinterVerifier} from "../../../../src/delegated-minter/components/DelegatedMinterVerifier.sol";
 
 /// @title Attested verifier
 /// @notice Generic issuer-attested CCV for token lanes. The issuer signs the message
 ///         attestation; the verifier checks it and delegates the token movement to an
-///         issuer-provided {IIssuerTokenMover}.
-/// @dev On source the verifier burns through the mover. On destination it checks the
+///         issuer-provided {ITokenMessenger}.
+/// @dev On source the verifier burns through the messenger. On destination it checks the
 ///      attestation quorum, validates the token transfer against the lane, then mints
-///      through the mover. The mover owns the durable replay guard.
+///      through the messenger. The messenger owns the durable replay guard.
 contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
   using SafeERC20 for IERC20;
 
   /// @notice The issuer attestation for a token transfer.
   /// @dev The nonce is informational; the message ID in the attestation is the binding
-  ///      value and the mover's replay map is the guard.
+  ///      value and the messenger's replay map is the guard.
   struct Attestation {
     uint64 sourceChainSelector;
     uint64 destChainSelector;
@@ -44,6 +38,8 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     address sender;
     address recipient;
     uint256 amount;
+    bytes32 sourceHash;
+    uint64 sourceBlockNumber;
     uint64 nonce;
   }
 
@@ -68,8 +64,8 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
 
   mapping(uint64 sourceChainSelector => mapping(uint64 destChainSelector => LaneConfig config)) private s_lanes;
 
-  /// @notice The issuer token mover used to burn on source and mint on destination.
-  IIssuerTokenMover public immutable i_mover;
+  /// @notice The issuer token messenger used to burn on source and mint on destination.
+  ITokenMessenger public immutable i_messenger;
 
   event LaneConfigSet(
     uint64 indexed sourceChainSelector,
@@ -84,7 +80,7 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     uint256 maxAmount
   );
 
-  error ZeroMover();
+  error ZeroMessenger();
   error LaneNotEnabled(uint64 sourceChainSelector, uint64 destChainSelector);
   error InvalidAttestation(string reason);
   error AmountOutOfBounds(uint256 amount, uint256 minAmount, uint256 maxAmount);
@@ -96,10 +92,10 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     address rmn,
     bytes4 versionTag,
     uint64 localChainSelector,
-    IIssuerTokenMover mover
+    ITokenMessenger messenger
   ) DelegatedMinterVerifier(storageLocations, rmn, versionTag, localChainSelector) {
-    if (address(mover) == address(0) || address(mover).code.length == 0) revert ZeroMover();
-    i_mover = mover;
+    if (address(messenger) == address(0) || address(messenger).code.length == 0) revert ZeroMessenger();
+    i_messenger = messenger;
   }
 
   function typeAndVersion() external pure virtual returns (string memory) {
@@ -112,15 +108,15 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     address,
     uint256,
     bytes calldata
-  ) internal override returns (bytes memory) {
+  ) internal virtual override returns (bytes memory) {
     _onlyOnRamp(message.destChainSelector);
 
     LaneConfig storage lane = s_lanes[message.sourceChainSelector][message.destChainSelector];
     _validateSourceTokenTransfer(message, lane);
 
     uint256 amount = message.tokenTransfer[0].amount;
-    IERC20(lane.token).forceApprove(address(i_mover), amount);
-    i_mover.burn(message.destChainSelector, lane.token, amount, messageId);
+    IERC20(lane.token).forceApprove(address(i_messenger), amount);
+    i_messenger.burn(message.destChainSelector, amount, messageId);
 
     return abi.encodePacked(versionTag());
   }
@@ -131,7 +127,7 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     MessageV1Codec.MessageV1 calldata message,
     bytes32 messageId,
     bytes calldata verifierResults
-  ) internal override {
+  ) internal virtual override {
     (Attestation memory attestation, bytes calldata signatures) = _decodeVerifierResults(verifierResults);
 
     LaneConfig storage lane = s_lanes[attestation.sourceChainSelector][attestation.destChainSelector];
@@ -141,7 +137,7 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     _validateSignatures(message.sourceChainSelector, digest, signatures);
 
     _validateTokenTransfer(message, attestation, lane);
-    i_mover.mint(message.sourceChainSelector, lane.token, attestation.recipient, attestation.amount, messageId);
+    i_messenger.mint(message.sourceChainSelector, attestation.recipient, attestation.amount, messageId);
   }
 
   function _decodeVerifierResults(
@@ -222,7 +218,18 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     return s_lanes[sourceChainSelector][destChainSelector];
   }
 
-  /// @dev The source verifier burns through the mover, so only the configured OnRamp may
+  /// @notice Returns the release terms this verifier expects for a token message.
+  /// @dev The pool-hook flow builds the same terms from the destination payload, so both
+  ///      paths share one encoding.
+  function getReleaseTerms(
+    MessageV1Codec.MessageV1 calldata message
+  ) external view returns (IVerifiedTermsVerifier.ReleaseOrMintTerms memory) {
+    LaneConfig storage lane = s_lanes[message.sourceChainSelector][message.destChainSelector];
+    if (!lane.enabled) revert LaneNotEnabled(message.sourceChainSelector, message.destChainSelector);
+    return _buildReleaseTerms(message, lane);
+  }
+
+  /// @dev The source verifier burns through the messenger, so only the configured OnRamp may
   ///      call it.
   function _onlyOnRamp(
     uint64 destChainSelector
@@ -232,7 +239,7 @@ contract AttestedVerifier is DelegatedMinterVerifier, SignatureQuorumValidator {
     if (router.getOnRamp(destChainSelector) != msg.sender) revert CallerIsNotARampOnRouter(msg.sender);
   }
 
-  /// @dev Binds the source burn to the lane before it can touch the mover.
+  /// @dev Binds the source burn to the lane before it can touch the messenger.
   function _validateSourceTokenTransfer(
     MessageV1Codec.MessageV1 calldata message,
     LaneConfig storage lane
